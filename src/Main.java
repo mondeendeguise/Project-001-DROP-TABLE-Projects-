@@ -83,7 +83,8 @@ public class Main {
         pathSelectLabel.pack();
 
         pathSelectText = new Text(pathArea, SWT.LEFT);
-        pathSelectText.setText(minecraftInstallation);
+        if (Files.exists(Path.of(minecraftInstallation))) pathSelectText.setText(minecraftInstallation);
+        else pathSelectText.setMessage(minecraftInstallation);
         gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
 //        gridData.widthHint = 350;
         pathSelectText.setLayoutData(gridData);
@@ -189,11 +190,11 @@ public class Main {
     }
 
     private class PathSelectionGoListener implements SelectionListener {
-
         @Override
         public void widgetSelected(SelectionEvent selectionEvent) {
-            if (Files.notExists(Path.of(pathSelectText.getText()))) {
-                pathSelectText.setText(minecraftInstallation);
+            if (pathSelectText.getText().isEmpty() || Files.notExists(Path.of(pathSelectText.getText()))) {
+                pathSelectText.setText("");
+                pathSelectText.setMessage("Path does not exist!");
                 return;
             }
 

@@ -6,7 +6,6 @@ import org.json.JSONTokener;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.URL;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -55,6 +54,7 @@ public class Modrinth {
     static String VERSION_FILES_ENDPOINT = "https://api.modrinth.com/v2/version_files";
     static String VERSION_ENDPOINT = "https://api.modrinth.com/v2/version/";
     static String PROJECT_ENDPOINT = "https://api.modrinth.com/v2/project/";
+    static String PROJECTS_ENDPOINT = "https://api.modrinth.com/v2/projects/";
 
     /**
      * Gets a version from its hash.
@@ -63,7 +63,7 @@ public class Modrinth {
      * @throws IOException If the request fails.
      */
     static JSONObject getVersionFromHash(String hash) throws IOException {
-        return makeRequest(URI.create(VERSION_FILE_ENDPOINT + hash).toURL());
+        return new JSONObject(new JSONTokener(URI.create(VERSION_FILE_ENDPOINT + hash).toURL().openStream()));
     }
 
     /**
@@ -71,7 +71,7 @@ public class Modrinth {
      * @param hashes The hashes of the versions to get.
      * @return A JSONObject mapping hashes to their respective versions.
      */
-    static JSONObject getVersionsFromHashes(String[] hashes) {
+    static JSONObject getVersionsFromHashes(String[] hashes) throws IOException{
         try (HttpClient client = HttpClient.newHttpClient()) {
             String body = Arrays.toString(hashes);
 
@@ -83,7 +83,7 @@ public class Modrinth {
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return new JSONObject(new JSONTokener(response.body()));
-        } catch (IOException | InterruptedException _) {}
+        } catch (InterruptedException _) {}
         return new JSONObject(new JSONTokener(""));
     }
 
@@ -94,7 +94,7 @@ public class Modrinth {
      * @throws IOException If the request fails.
      */
     static JSONObject getVersionFromId(String id) throws IOException {
-        return makeRequest(URI.create(VERSION_ENDPOINT + id).toURL());
+        return new JSONObject(new JSONTokener(URI.create(VERSION_ENDPOINT + id).toURL().openStream()));
     }
 
     /**
@@ -104,16 +104,18 @@ public class Modrinth {
      * @throws IOException If the request fails.
      */
     static JSONObject getProjectFromIdOrSlug(String idOrSlug) throws IOException {
-        return makeRequest(URI.create(PROJECT_ENDPOINT + idOrSlug).toURL());
+        return new JSONObject(new JSONTokener(URI.create(PROJECT_ENDPOINT + idOrSlug).toURL().openStream()));
     }
 
     /**
-     * Makes an HTTP request and interprets the results as JSON.
-     * @param url The URL to make the request to.
-     * @return The response.
+     * Gets projects from their IDs or slugs.
+     * @param idsAndOrSlugs The IDs or slugs of the projects to get.
+     * @return The projects.
      * @throws IOException If the request fails.
      */
-    private static JSONObject makeRequest(URL url) throws IOException {
-        return new JSONObject(new JSONTokener(url.openStream()));
+    static JSONArray getProjectsFromIdsAndOrSlugs(String[] idsAndOrSlugs) throws IOException {
+        return new JSONArray(new JSONTokener(URI.create(PROJECTS_ENDPOINT + "?ids="+ String.join(",", idsAndOrSlugs))
+                .toURL()
+                .openStream()));
     }
 }

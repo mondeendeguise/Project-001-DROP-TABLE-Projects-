@@ -155,7 +155,12 @@ public class Version {
                 hashes[i] = HexFormat.of().formatHex(digest.digest());
             } catch (IOException | NoSuchAlgorithmException _) {}
         }
-        JSONObject obj = Modrinth.getVersionsFromHashes(hashes);
+        JSONObject obj;
+        try {
+            obj = Modrinth.getVersionsFromHashes(hashes);
+        } catch (IOException _) {
+            return new Version[0];
+        }
         Version[] versions = new Version[hashes.length];
         for (int i = 0; i < hashes.length; ++i) {
             versions[i] = new Version(obj.getJSONObject(hashes[i]));

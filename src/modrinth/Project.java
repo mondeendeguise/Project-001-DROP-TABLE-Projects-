@@ -208,4 +208,24 @@ public class Project {
             });
         }
     }
+
+    /**
+     * Retrieves Modrinth projects matching the specified project IDs, slugs, or a mixture of both.
+     * If the request fails, an empty array is returned.
+     * @param idsAndOrSlugs The project IDs and/or slugs to retrieve.
+     * @return An array of matching Project objects, or an empty array if the request fails.
+     */
+    public static Project[] fromIdsAndOrSlugs(String[] idsAndOrSlugs) {
+        JSONArray array;
+        try {
+            array = Modrinth.getProjectsFromIdsAndOrSlugs(idsAndOrSlugs);
+        } catch (IOException _) {
+            return new Project[0];
+        }
+
+        Project[] projects = new Project[array.length()];
+        for (int i = 0; i < array.length(); ++i)
+            projects[i] = new Project(array.getJSONObject(i));
+        return projects;
+    }
 }

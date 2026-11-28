@@ -1,10 +1,11 @@
 package modrinth;
 
 import org.eclipse.swt.graphics.Color;
-import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.ImageData;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
@@ -80,7 +81,7 @@ public class Project {
     /// The total number of users following the project
     int followerCount;
     /// A list of images that have been uploaded to the project’s gallery
-    Image[] gallery;
+    ImageData[] gallery;
     /// The ID of the moderation thread associated with this project
     String thread_id;
     Monetization monetization;
@@ -96,7 +97,7 @@ public class Project {
     /// The date the project’s status was submitted to moderators for review
     String dateQueuedForReview;
     /// The project’s icon
-    Image icon;
+    ImageData icon;
     /// The RGB color of the project, automatically generated from the project icon
     Color color;
     /// An optional link to where to submit bugs or issues with the project
@@ -148,7 +149,14 @@ public class Project {
         dateUpdated = obj.getString("updated");
         downloadCount = obj.getInt("downloads");
         followerCount = obj.getInt("followers");
-        gallery = null;  // @todo: Fetch the image data for SWT.
+        JSONArray galleryJson = obj.getJSONArray("gallery");
+        gallery = new ImageData[galleryJson.length()];
+        for (int i = 0; i < galleryJson.length(); i++) {
+            String iconUrlString = galleryJson.getJSONObject(i).getString("url");
+            try {
+                gallery[i] = new ImageData(URI.create(iconUrlString).toURL().openStream());
+            } catch (IOException _) {}
+        }
         thread_id = obj.getString("thread_id");
         monetization = Monetization.valueOf(obj.getString("monetization_status").toUpperCase());
         slug = obj.optString("slug");
@@ -158,7 +166,13 @@ public class Project {
             requested = Modrinth.Status.valueOf(requestedStatusString.toUpperCase());
         datePublished = obj.optString("approved");
         dateQueuedForReview = obj.optString("queued");
-        icon = null;  // @todo: Fetch the image data for SWT.
+        icon = null;
+        String iconUrlString = obj.optString("icon_url");
+        if (iconUrlString != null && !iconUrlString.isEmpty()) {
+            try {
+                icon = new ImageData(URI.create(iconUrlString).toURL().openStream());
+            } catch (IOException _) {}
+        }
         int colorInt = obj.optInt("color");
         int r = ((colorInt >> 16) & 0xff);
         int g = ((colorInt >>  8) & 0xff);

@@ -9,7 +9,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.Arrays;
 
 /**
  * A class for interacting with the Modrinth API.
@@ -54,7 +53,7 @@ public class Modrinth {
     static String VERSION_FILES_ENDPOINT = "https://api.modrinth.com/v2/version_files";
     static String VERSION_ENDPOINT = "https://api.modrinth.com/v2/version/";
     static String PROJECT_ENDPOINT = "https://api.modrinth.com/v2/project/";
-    static String PROJECTS_ENDPOINT = "https://api.modrinth.com/v2/projects/";
+    static String PROJECTS_ENDPOINT = "https://api.modrinth.com/v2/projects";
 
     /**
      * Gets a version from its hash.
@@ -73,12 +72,19 @@ public class Modrinth {
      */
     static JSONObject getVersionsFromHashes(String[] hashes) throws IOException{
         try (HttpClient client = HttpClient.newHttpClient()) {
-            String body = Arrays.toString(hashes);
+            StringBuilder sb = new StringBuilder("{\"algorithm\": \"sha512\", \"hashes\": [");
+            boolean isFirst = true;
+            for (String hash : hashes) {
+                if (!isFirst) sb.append(", ");
+                sb.append('"').append(hash).append('"');
+                isFirst = false;
+            }
+            sb.append("]}");
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(VERSION_FILES_ENDPOINT))
-                    .header("Content-Type", "application/x-www-form-urlencoded")
-                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(sb.toString()))
                     .build();
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -114,7 +120,16 @@ public class Modrinth {
      * @throws IOException If the request fails.
      */
     static JSONArray getProjectsFromIdsAndOrSlugs(String[] idsAndOrSlugs) throws IOException {
-        return new JSONArray(new JSONTokener(URI.create(PROJECTS_ENDPOINT + "?ids="+ String.join(",", idsAndOrSlugs))
+        StringBuilder sb = new StringBuilder(PROJECTS_ENDPOINT);
+        sb.append("?ids=%5B");
+        boolean isFirst = true;
+        for (String idAndOrSlug : idsAndOrSlugs) {
+            if (!isFirst) sb.append("%2C");
+            sb.append("%22").append(idAndOrSlug).append("%22");
+            isFirst = false;
+        }
+        sb.append("%5D");
+        return new JSONArray(new JSONTokener(URI.create(sb.toString())
                 .toURL()
                 .openStream()));
     }

@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.stream.IntStream;
 
 /**
@@ -144,10 +145,10 @@ public class Version {
      * @param paths The array of paths to the files to fetch the version of.
      * @return The versions of the files at the given paths.
      */
-    public static Version[] fromFiles(String[] paths) {
-        String[] hashes = new String[paths.length];
-        for (int i = 0; i < paths.length; ++i) {
-            try (InputStream in = Files.newInputStream(Path.of(paths[i]))) {
+    public static Version[] fromFiles(List<Path> paths) {
+        String[] hashes = new String[paths.size()];
+        for (int i = 0; i < paths.size(); ++i) {
+            try (InputStream in = Files.newInputStream(paths.get(i))) {
                 MessageDigest digest = MessageDigest.getInstance("SHA-512");
                 byte[] buffer = new byte[8192];
                 for (int n; (n = in.read(buffer)) != -1; )
@@ -162,9 +163,8 @@ public class Version {
             return new Version[0];
         }
         Version[] versions = new Version[hashes.length];
-        for (int i = 0; i < hashes.length; ++i) {
+        for (int i = 0; i < hashes.length; ++i)
             versions[i] = new Version(obj.getJSONObject(hashes[i]));
-        }
         return versions;
     }
 

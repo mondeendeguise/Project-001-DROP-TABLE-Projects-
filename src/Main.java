@@ -65,7 +65,7 @@ public class Main {
         contextLayout.numColumns = 4;
         contextArea = new Group(shell, SWT.SHADOW_ETCHED_OUT);
         contextArea.setLayout(contextLayout);
-        gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, true);
+        gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
         contextArea.setLayoutData(gridData);
 
         GridLayout pathLayout = new GridLayout();

@@ -192,23 +192,17 @@ public class Main {
 
         @Override
         public void widgetSelected(SelectionEvent selectionEvent) {
-            // TODO: We should probably explicitly check that each directory
-            //       _is_ in fact a directory. I will worry about this later.
-            if (Files.notExists(Path.of(minecraftInstallation))) {
-                // TODO tasteful user error message
+            if (Files.notExists(Path.of(pathSelectText.getText()))) {
+                pathSelectText.setText(minecraftInstallation);
                 return;
             }
 
-            Path modsPath = Path.of(minecraftInstallation + "/mods");
+            Path modsPath = Path.of(pathSelectText.getText() + "/mods");
             if (Files.notExists(modsPath)) {
                 try {
                     Files.createDirectory(modsPath);
-                } catch (IOException e) {
-                    throw new RuntimeException(e); // TODO
-                }
+                } catch (IOException _) {}  // We have already guaranteed that the parent exists.
             }
-
-            System.out.println("Open");
         }
 
         @Override

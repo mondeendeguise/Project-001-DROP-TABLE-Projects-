@@ -140,6 +140,30 @@ public class Version {
     }
 
     /**
+     * Fetches the versions of the files at the given paths.
+     * @param paths The array of paths to the files to fetch the version of.
+     * @return The versions of the files at the given paths.
+     */
+    public static Version[] fromFiles(String[] paths) {
+        String[] hashes = new String[paths.length];
+        for (int i = 0; i < paths.length; ++i) {
+            try (InputStream in = Files.newInputStream(Path.of(paths[i]))) {
+                MessageDigest digest = MessageDigest.getInstance("SHA-512");
+                byte[] buffer = new byte[8192];
+                for (int n; (n = in.read(buffer)) != -1; )
+                    digest.update(buffer, 0, n);
+                hashes[i] = HexFormat.of().formatHex(digest.digest());
+            } catch (IOException | NoSuchAlgorithmException _) {}
+        }
+        JSONObject obj = Modrinth.getVersionsFromHashes(hashes);
+        Version[] versions = new Version[hashes.length];
+        for (int i = 0; i < hashes.length; ++i) {
+            versions[i] = new Version(obj.getJSONObject(hashes[i]));
+        }
+        return versions;
+    }
+
+    /**
      * Gets the project this version belongs to.
      * @return The project this version belongs to.
      */

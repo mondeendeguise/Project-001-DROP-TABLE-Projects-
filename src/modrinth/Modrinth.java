@@ -1,11 +1,16 @@
 package modrinth;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.Arrays;
 
 /**
  * A class for interacting with the Modrinth API.
@@ -47,6 +52,7 @@ public class Modrinth {
     }
 
     static String VERSION_FILE_ENDPOINT = "https://api.modrinth.com/v2/version_file/";
+    static String VERSION_FILES_ENDPOINT = "https://api.modrinth.com/v2/version_files";
     static String VERSION_ENDPOINT = "https://api.modrinth.com/v2/version/";
     static String PROJECT_ENDPOINT = "https://api.modrinth.com/v2/project/";
 
@@ -58,6 +64,27 @@ public class Modrinth {
      */
     static JSONObject getVersionFromHash(String hash) throws IOException {
         return makeRequest(URI.create(VERSION_FILE_ENDPOINT + hash).toURL());
+    }
+
+    /**
+     * Gets versions from their hashes.
+     * @param hashes The hashes of the versions to get.
+     * @return A JSONObject mapping hashes to their respective versions.
+     */
+    static JSONObject getVersionsFromHashes(String[] hashes) {
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            String body = Arrays.toString(hashes);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(VERSION_FILES_ENDPOINT))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            return new JSONObject(new JSONTokener(response.body()));
+        } catch (IOException | InterruptedException _) {}
+        return new JSONObject(new JSONTokener(""));
     }
 
     /**

@@ -1,5 +1,6 @@
 import modrinth.Project;
 import modrinth.Version;
+
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.events.SelectionListener;
@@ -18,12 +19,19 @@ import org.eclipse.swt.widgets.Text;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 public class Main {
     private String minecraftInstallation = getDefaultMinecraftInstallation();
 
+    private Version[] versions;
+    private Project[] projects;
+
     private final Display display = new Display();
-    private final Shell shell = new Shell();
+    private final Shell shell = new Shell(display);
+
+    Group modsArea;
+    Group issuesArea;
 
     private Text pathSelectText;
     private Button pathSelectChoice;
@@ -48,8 +56,6 @@ public class Main {
         GridLayout issuesLayout;
 
         Group contextArea;
-        Group modsArea;
-        Group issuesArea;
 
         GridData gridData;
 
@@ -166,8 +172,15 @@ public class Main {
 
         display.dispose();
 
-//        Version version = new Version("/home/thaddeus/Downloads/iris-fabric-1.11.7+mc26.3.jar");
-//        Project project = version.getProject();
+        Version version = new Version("/home/ash/Downloads/iris-fabric-1.11.7+mc26.3.jar");
+        Project project = version.getProject();
+    }
+
+    private void populateMods() {
+        for (int i = 0; i < versions.length; ++i) {
+            ModCard card = new ModCard(modsArea, SWT.NONE, display, versions[i], projects[i]);
+            card.pack();
+        }
     }
 
     private class PathSelectionChoiceListener implements SelectionListener {
@@ -203,6 +216,20 @@ public class Main {
                 try {
                     Files.createDirectory(modsPath);
                 } catch (IOException _) {}  // We have already guaranteed that the parent exists.
+            }
+
+            try {
+                List<Path> paths = Files.list(modsPath).toList();
+                versions = Version.fromFiles(paths);
+                String[] ids = new String[versions.length];
+                for (int i = 0; i < versions.length; ++i) {
+//                    if (versions[i] == null)
+                    ids[i] = versions[i].projectId;
+                }
+                projects = Project.fromIdsAndOrSlugs(ids);
+                populateMods();
+            } catch (IOException e) {
+                throw new RuntimeException(e); // TODO
             }
         }
 

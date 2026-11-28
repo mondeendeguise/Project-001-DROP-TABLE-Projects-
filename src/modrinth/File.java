@@ -15,7 +15,7 @@ public class File {
     /**
      * The type of file.
      */
-    enum Type {
+    public enum Type {
         REQUIRED_RESOURCE_PACK,
         OPTIONAL_RESOURCE_PACK,
         SOURCES_JAR,
@@ -26,19 +26,19 @@ public class File {
         NULLABLE
     }
 
-    String id;
+    public String id;
     /// The SHA-512 hash of the file.
-    String hash;
+    public String hash;
     /// A direct link to the file
-    URL url;
+    public URL url;
     /// The name of the file
-    String filename;
+    public String filename;
     /// Whether this file is the primary one for its version. Only a maximum of one file per version will have this set
     /// to true. If there are not any primary files, it can be inferred that the first file is the primary one.
-    boolean primary;
+    public boolean primary;
     /// The size of the file in bytes
-    int size;
-    Type type;
+    public int size;
+    public Type type;
 
     /**
      * Creates a new File object from a JSON object.

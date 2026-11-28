@@ -20,7 +20,7 @@ public class Project {
     /**
      * The Type of a {@code Project}
      */
-    enum Type {
+    public enum Type {
         MOD,
         MODPACK,
         RESOURCEPACK,
@@ -30,7 +30,7 @@ public class Project {
     /**
      * The monetization status of a {@code Project}
      */
-    enum Monetization {
+    public enum Monetization {
         MONETIZED,
         DEMONETIZED,
         FORCE_DEMONETIZED
@@ -42,74 +42,74 @@ public class Project {
      * @param name The name of the license
      * @param url The URL of the license
      */
-    record License (String id, String name, URL url) {}
+    public record License (String id, String name, URL url) {}
 
     /// The ID of the project, encoded as a base62
-    String id;
+    public String id;
     /// The ID of the team that has ownership of this project
-    String team;
+    public String team;
     /// The title or name of the project
-    String title;
+    public String title;
     /// A short sentence summarizing the project, no more than a sentence or two.
-    String description;
+    public String description;
     /// A long form description of the project
-    String body;
+    public String body;
     /// The status of the project
-    Modrinth.Status status;
+    public Modrinth.Status status;
     /// The project type of the project
-    Type type;
+    public Type type;
     /// A list of all the categories that the project has.
-    String[] categories;
+    public String[] categories;
     /// All the environments that versions of this project support. Not in any particular order, we recommend using the
     /// environment information on a version instead. For an explanation of each environment, see the blog post
     /// [here](https://modrinth.com/news/article/new-environments/#new-system)
-    Modrinth.Environment[] environment;
+    public Modrinth.Environment[] environment;
     /// A list of all of the game versions supported by the project
-    String[] gameVersions;
+    public String[] gameVersions;
     /// A list of all of the loaders supported by the project. These vary based on project type.
-    String[] loaders;
+    public String[] loaders;
     /// A list of the version IDs of the project
-    String[] versions;
+    public String[] versions;
     /// The license of the project
-    License license;
+    public License license;
     /// The date the project was created
-    String dateCreated;
+    public String dateCreated;
     /// The date the latest version of the project was created
-    String dateUpdated;
+    public String dateUpdated;
     /// The total number of downloads of the project
-    int downloadCount;
+    public int downloadCount;
     /// The total number of users following the project
-    int followerCount;
+    public int followerCount;
     /// A list of images that have been uploaded to the project’s gallery
-    ImageData[] gallery;
+    public ImageData[] gallery;
     /// The ID of the moderation thread associated with this project
-    String thread_id;
-    Monetization monetization;
+    public String thread_id;
+    public Monetization monetization;
     /// The slug of a project, used for vanity URLs. Regex: ^[\w!@$()`.+,"\-']{3,64}$
-    String slug;
+    public String slug;
     /// The ID of the organization that owns this project
-    String organization;
+    public String organization;
     /// The requested status when submitting for review or scheduling the project for release.
     /// Approved status refers to “Public” visibility.
-    Modrinth.Status requested;
+    public Modrinth.Status requested;
     /// The date the project was first published
-    String datePublished;
+    public String datePublished;
     /// The date the project’s status was submitted to moderators for review
-    String dateQueuedForReview;
+    public String dateQueuedForReview;
     /// The project’s icon
-    ImageData icon;
+    public ImageData icon;
     /// The RGB color of the project, automatically generated from the project icon
-    Color color;
+    public Color color;
     /// An optional link to where to submit bugs or issues with the project
-    URL issues;
+    public URL issues;
     /// An optional link to the source code of the project
-    URL source;
+    public URL source;
     /// An optional link to the project’s wiki page or other relevant information
-    URL wiki;
+    public URL wiki;
     /// An optional invite link to the project’s discord.
-    URL discord;
+    public URL discord;
     /// A list of donation links for the project
-    URL[] donations;
+    public URL[] donations;
 
     /**
      * Builds the project from a matching JSON object.

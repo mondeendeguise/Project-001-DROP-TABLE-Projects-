@@ -21,11 +21,11 @@ public class Version {
     /**
      * A dependency that a verison has on something else
      */
-    class Dependency {
+    public static class Dependency {
         /**
          * The type of dependency that this version has
          */
-        enum Type {
+        public enum Type {
             REQUIRED,
             OPTIONAL,
             INCOMPATIBLE,
@@ -33,13 +33,13 @@ public class Version {
         }
 
         /// The ID of the version that this version depends on
-        String versionId;
+        public String versionId;
         /// The ID of the project that this version depends on
-        String projectId;
+        public String projectId;
         /// The file name of the dependency, mostly used for showing external dependencies on modpacks
-        String filename;
+        public String filename;
         /// The type of dependency that this version has
-        Type type;
+        public Type type;
 
         public Dependency(JSONObject obj) {
             versionId = obj.optString("version_id");
@@ -49,43 +49,43 @@ public class Version {
         }
     }
 
-    enum Type {
+    public enum Type {
         RELEASE,
         BETA,
         ALPHA,
     }
 
     /// The name of this version
-    String name;
+    public String name;
     /// The version number. Ideally will follow semantic versioning
-    String number;
+    public String number;
     /// The changelog for this version
-    String changelog;
+    public String changelog;
     /// A list of specific versions of projects that this version depends on
-    Dependency[] dependencies;
+    public Dependency[] dependencies;
     /// A list of versions of Minecraft that this version supports
-    String[] gameVersions;
+    public String[] gameVersions;
     /// The release channel for this version
-    Type type;
+    public Type type;
     /// The mod loaders that this version supports. In case of resource packs, use “minecraft”
-    String[] loaders;
+    public String[] loaders;
     /// Whether the version is featured or not
-    boolean featured;
-    Modrinth.Status status;
+    public boolean featured;
+    public Modrinth.Status status;
     /// The ID of the version, encoded as a base62 string
-    String id;
+    public String id;
     /// The ID of the project this version is for
-    String projectId;
+    public String projectId;
     /// The ID of the author who published this version
-    String authorId;
-    String publishDate;
+    public String authorId;
+    public String publishDate;
     /// The number of times this version has been downloaded
-    int downloadCount;
+    public int downloadCount;
     /// The environment a project or version supports. For an explanation of each environment, see the blog post
     /// [here](https://modrinth.com/news/article/new-environments/#new-system)
-    Modrinth.Environment environment;
+    public Modrinth.Environment environment;
     /// A list of files available for download for this version
-    modrinth.File[] files;
+    public modrinth.File[] files;
 
     /**
      * Builds the version from a matching JSON object.

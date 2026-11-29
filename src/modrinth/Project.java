@@ -1,5 +1,6 @@
 package modrinth;
 
+import edu.princeton.cs.algs4.ST;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.ImageData;
 import org.json.JSONArray;
@@ -170,7 +171,7 @@ public class Project {
         String iconUrlString = obj.optString("icon_url");
         if (iconUrlString != null && !iconUrlString.isEmpty()) {
             try {
-                icon = new ImageData(URI.create(iconUrlString).toURL().openStream());
+                icon = new ImageData(URI.create(iconUrlString).toURL().openStream()).scaledTo(50, 50);
             } catch (IOException _) {}
         }
         int colorInt = obj.optInt("color");
@@ -223,9 +224,15 @@ public class Project {
             return new Project[0];
         }
 
+        ST<String, Project> st = new ST<>();
+        for (int i = 0; i < array.length(); ++i) {
+            Project project = new Project(array.getJSONObject(i));
+            st.put(project.id, project);
+        }
         Project[] projects = new Project[array.length()];
-        for (int i = 0; i < array.length(); ++i)
-            projects[i] = new Project(array.getJSONObject(i));
+        int i = 0;
+        for (String idAndOrSlug : idsAndOrSlugs)
+            projects[i++] = st.get(idAndOrSlug);
         return projects;
     }
 }

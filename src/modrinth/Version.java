@@ -11,7 +11,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.HexFormat;
-import java.util.Objects;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -149,15 +148,17 @@ public class Version {
      */
     public static Version[] fromFiles(List<Path> paths) {
         String[] hashes = new String[paths.size()];
-        for (int i = 0; i < paths.size(); ++i) {
-            try (InputStream in = Files.newInputStream(paths.get(i))) {
+
+        paths.parallelStream().forEach(path -> {
+            try (InputStream in = Files.newInputStream(path)) {
                 MessageDigest digest = MessageDigest.getInstance("SHA-512");
                 byte[] buffer = new byte[8192];
                 for (int n; (n = in.read(buffer)) != -1; )
                     digest.update(buffer, 0, n);
-                hashes[i] = HexFormat.of().formatHex(digest.digest());
+                hashes[paths.indexOf(path)] = HexFormat.of().formatHex(digest.digest());
             } catch (IOException | NoSuchAlgorithmException _) {}
-        }
+        });
+
         JSONObject obj;
         try {
             obj = Modrinth.getVersionsFromHashes(hashes);

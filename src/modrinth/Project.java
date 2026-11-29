@@ -11,6 +11,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.Arrays;
+import java.util.stream.IntStream;
 
 /**
  * A Modrinth project.
@@ -224,12 +225,12 @@ public class Project {
             return new Project[0];
         }
 
-        ST<String, Project> st = new ST<>();
-        for (int i = 0; i < array.length(); ++i) {
-            Project project = new Project(array.getJSONObject(i));
-            st.put(project.id, project);
-        }
         Project[] projects = new Project[array.length()];
+        IntStream.range(0, array.length()).parallel().forEach(i -> projects[i] = new Project(array.getJSONObject(i)));
+
+        ST<String, Project> st = new ST<>();
+        for (Project project : projects)
+            st.put(project.id, project);
         int i = 0;
         for (String idAndOrSlug : idsAndOrSlugs)
             projects[i++] = st.get(idAndOrSlug);

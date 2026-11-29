@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * A specific version of a Modrinth project
+ * A version as defined by the Modrinth API.
  *
  * @author Thaddeus Schelp
  */

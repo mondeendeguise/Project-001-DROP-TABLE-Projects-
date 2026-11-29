@@ -21,6 +21,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+/**
+ * Main class for the dependency resolver.
+ *
+ * @author Ash Bullock
+ */
 public class Main {
     private String minecraftInstallation = getDefaultMinecraftInstallation();
 
@@ -40,6 +45,10 @@ public class Main {
     private Combo versionSelect;
     private Combo loaderSelect;
 
+    /**
+     * Gets the default Minecraft installation path.
+     * @return The default Minecraft installation path.
+     */
     private static String getDefaultMinecraftInstallation() {
         final String OS = System.getProperty("os.name");
         if (OS.contains("Windows")) {
@@ -49,6 +58,9 @@ public class Main {
         }
     }
 
+    /**
+     * Main client. Handles the application's logic and GUI.
+     */
     void main() {
         GridLayout appLayout;
         GridLayout contextLayout;
@@ -176,6 +188,9 @@ public class Main {
         Project project = version.getProject();
     }
 
+    /**
+     * Populates the mods area with mod cards.
+     */
     private void populateMods() {
         for (int i = 0; i < versions.length; ++i) {
             ModCard card = new ModCard(modsArea, SWT.NONE, display, versions[i], projects[i]);
@@ -183,8 +198,10 @@ public class Main {
         }
     }
 
+    /**
+     * Handles the selection of a path in the path selection text entry.
+     */
     private class PathSelectionChoiceListener implements SelectionListener {
-
         @Override
         public void widgetSelected(SelectionEvent selectionEvent) {
             DirectoryDialog fd = new DirectoryDialog(shell);
@@ -202,6 +219,9 @@ public class Main {
         }
     }
 
+    /**
+     * Handles the path when the open button is pressed.
+     */
     private class PathSelectionGoListener implements SelectionListener {
         @Override
         public void widgetSelected(SelectionEvent selectionEvent) {

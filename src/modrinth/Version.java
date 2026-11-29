@@ -9,7 +9,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.Objects;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -163,8 +165,13 @@ public class Version {
             return new Version[0];
         }
         Version[] versions = new Version[hashes.length];
-        for (int i = 0; i < hashes.length; ++i)
-            versions[i] = new Version(obj.getJSONObject(hashes[i]));
+        int i = 0;
+        for (String hash : hashes) {
+            JSONObject versionObj = obj.optJSONObject(hash);
+            if (versionObj == null) continue;
+            versions[i++] = new Version(obj.getJSONObject(hash));
+        }
+        versions = Arrays.copyOf(versions, i);
         return versions;
     }
 

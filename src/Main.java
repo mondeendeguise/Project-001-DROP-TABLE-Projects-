@@ -110,15 +110,15 @@ public class Main {
         pathSelectText.pack();
 
         pathSelectChoice = new Button(pathArea, SWT.PUSH|SWT.CENTER);
-        pathSelectChoice.setText("..");
+        pathSelectChoice.setText("Choose Directory");
         pathSelectChoice.addSelectionListener(new PathSelectionChoiceListener());
         gridData = new GridData(SWT.CENTER, SWT.CENTER, false, true);
-        gridData.widthHint = 30;
+//        gridData.widthHint = 30;
         pathSelectChoice.setLayoutData(gridData);
         pathSelectChoice.pack();
 
         pathSelectOpen = new Button(pathArea, SWT.PUSH|SWT.CENTER);
-        pathSelectOpen.setText("Open");
+        pathSelectOpen.setText("Start");
         pathSelectOpen.addSelectionListener(new PathSelectionGoListener());
         gridData = new GridData(SWT.CENTER, SWT.CENTER, false, false);
         gridData.widthHint = 50;

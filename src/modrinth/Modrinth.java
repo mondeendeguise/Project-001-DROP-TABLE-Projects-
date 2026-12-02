@@ -114,6 +114,27 @@ public class Modrinth {
     }
 
     /**
+     * Gets versions from their IDs or slugs.
+     * @param idsAndOrSlugs The IDs or slugs of the versions to get.
+     * @return The versions.
+     * @throws IOException If the request fails.
+     */
+    static JSONArray getVersionsFromIdsAndOrSlugs(String[] idsAndOrSlugs) throws IOException {
+        StringBuilder sb = new StringBuilder(VERSION_ENDPOINT);
+        sb.append("?ids=%5B");
+        boolean isFirst = true;
+        for (String idAndOrSlug : idsAndOrSlugs) {
+            if (!isFirst) sb.append("%2C");
+            sb.append("%22").append(idAndOrSlug).append("%22");
+            isFirst = false;
+        }
+        sb.append("%5D");
+        return new JSONArray(new JSONTokener(URI.create(sb.toString())
+                .toURL()
+                .openStream()));
+    }
+
+    /**
      * Gets projects from their IDs or slugs.
      * @param idsAndOrSlugs The IDs or slugs of the projects to get.
      * @return The projects.

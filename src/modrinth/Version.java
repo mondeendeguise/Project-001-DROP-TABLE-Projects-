@@ -1,5 +1,6 @@
 package modrinth;
 
+import edu.princeton.cs.algs4.ST;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -21,7 +22,7 @@ import java.util.stream.IntStream;
  */
 public class Version {
     /**
-     * A dependency that a verison has on something else
+     * A dependency that a version has on something else
      */
     public static class Dependency {
         /**
@@ -173,6 +174,32 @@ public class Version {
             versions[i++] = new Version(obj.getJSONObject(hash));
         }
         versions = Arrays.copyOf(versions, i);
+        return versions;
+    }
+
+    /**
+     * Retrieves Modrinth versions matching the specified version IDs, slugs, or a mixture of both.
+     * If the request fails, an empty array is returned.
+     * @param idsAndOrSlugs The version IDs and/or slugs to retrieve.
+     * @return An array of matching Version objects, or an empty array if the request fails.
+     */
+    public static Version[] fromIdsAndOrSlugs(String[] idsAndOrSlugs) {
+        JSONArray array;
+        try {
+            array = Modrinth.getVersionsFromIdsAndOrSlugs(idsAndOrSlugs);
+        } catch (IOException _) {
+            return new Version[0];
+        }
+
+        Version[] versions = new Version[array.length()];
+        IntStream.range(0, array.length()).parallel().forEach(i -> versions[i] = new Version(array.getJSONObject(i)));
+
+        ST<String, Version> st = new ST<>();
+        for (Version version : versions)
+            st.put(version.id, version);
+        int i = 0;
+        for (String idAndOrSlug : idsAndOrSlugs)
+            versions[i++] = st.get(idAndOrSlug);
         return versions;
     }
 

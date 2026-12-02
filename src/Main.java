@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Main class for the dependency resolver.
@@ -183,9 +184,6 @@ public class Main {
         }
 
         display.dispose();
-
-        Version version = new Version("/home/ash/Downloads/iris-fabric-1.11.7+mc26.3.jar");
-        Project project = version.getProject();
     }
 
     /**
@@ -196,6 +194,11 @@ public class Main {
             ModCard card = new ModCard(modsArea, SWT.NONE, display, versions[i], projects[i]);
             card.pack();
         }
+
+        IssueCard issueCard = new IssueCard(issuesArea, SWT.NONE, display, versions[0], projects[0], versions[1], projects[1]);
+        GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+        issueCard.setLayoutData(gridData);
+        issueCard.pack();
     }
 
     /**
@@ -238,8 +241,8 @@ public class Main {
                 } catch (IOException _) {}  // We have already guaranteed that the parent exists.
             }
 
-            try {
-                List<Path> paths = Files.list(modsPath).toList();
+            try (Stream<Path> files = Files.list(modsPath)) {
+                List<Path> paths = files.toList();
                 versions = Version.fromFiles(paths);
                 String[] ids = new String[versions.length];
                 for (int i = 0; i < versions.length; ++i) {

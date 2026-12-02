@@ -1,0 +1,140 @@
+import modrinth.Project;
+import modrinth.Version;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.AutoscalingMode;
+import org.eclipse.swt.graphics.Device;
+import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.ImageData;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Label;
+
+/**
+ * A card that displays information about an issue.
+ *
+ * @author Thaddeus Schelp
+ */
+public class IssueCard extends Composite {
+    private static final ImageData DOWN_LEFT_BENT_ARROW = new ImageData("res/DownLeftBentArrow.png").scaledTo(50, 50);
+    private static final ImageData TRASH_CAN = new ImageData("res/TrashCan.png").scaledTo(25, 25);
+    private static final ImageData DOWNLOAD = new ImageData("res/Download.png").scaledTo(25, 25);
+
+
+    /**
+     * Creates an issue card composite that displays the projects and versions involved in an issue.
+     *
+     * @param parent the parent composite that contains this issue card
+     * @param style the SWT style flags to apply to this composite
+     * @param device the SWT device used to create images and retrieve system colors
+     * @param instigatingVersion the version that caused or triggered the issue
+     * @param instigatingProject the project that caused or triggered the issue
+     * @param offendingVersion the missing or conflicting version
+     * @param offendingProject the missing or conflicting project
+     */
+    IssueCard(Composite parent,
+              int style,
+              Device device,
+              Version instigatingVersion,
+              Project instigatingProject,
+              Version offendingVersion,
+              Project offendingProject
+    ) {
+        super(parent, style);
+
+        GridLayout layout = new GridLayout();
+        layout.numColumns = 4;
+        this.setLayout(layout);
+
+        GridData gridData;
+
+        Image instigatingIcon = new Image(device, instigatingProject.icon);
+        Label instigatingIconLabel = new Label(this, SWT.None);
+        instigatingIconLabel.setImage(instigatingIcon);
+        instigatingIconLabel.setAutoscalingMode(AutoscalingMode.ENABLED);
+        gridData = new GridData();
+        gridData.heightHint = 50;
+        gridData.widthHint = 50;
+        gridData.verticalSpan = 2;
+        instigatingIconLabel.setLayoutData(gridData);
+        instigatingIconLabel.pack();
+
+        Label modLabel = new Label(this, SWT.None);
+        modLabel.setText(instigatingProject.title);
+        gridData = new GridData();
+        gridData.horizontalSpan = 3;
+        modLabel.setLayoutData(gridData);
+        modLabel.pack();
+
+        if (instigatingVersion.name != null) {
+            Label versionLabel = new Label(this, SWT.None);
+            versionLabel.setText(instigatingVersion.name);
+            gridData = new GridData();
+            gridData.horizontalSpan = 3;
+            versionLabel.setLayoutData(gridData);
+            versionLabel.setForeground(device.getSystemColor(SWT.COLOR_TITLE_INACTIVE_FOREGROUND));
+            versionLabel.pack();
+        }
+
+        Image downLeftBentArrow = new Image(device, DOWN_LEFT_BENT_ARROW);
+        Label downLeftBentArrowIcon = new Label(this, SWT.None);
+        downLeftBentArrowIcon.setImage(downLeftBentArrow);
+        downLeftBentArrowIcon.setAutoscalingMode(AutoscalingMode.ENABLED);
+        gridData = new GridData();
+        gridData.heightHint = 50;
+        gridData.widthHint = 50;
+        gridData.verticalSpan = 2;
+        downLeftBentArrowIcon.setLayoutData(gridData);
+        downLeftBentArrowIcon.pack();
+
+        Image offendingIcon = new Image(device, offendingProject.icon);
+        Label offendingIconLabel = new Label(this, SWT.None);
+        offendingIconLabel.setImage(offendingIcon);
+        offendingIconLabel.setAutoscalingMode(AutoscalingMode.ENABLED);
+        gridData = new GridData();
+        gridData.heightHint = 50;
+        gridData.widthHint = 50;
+        gridData.verticalSpan = 2;
+        offendingIconLabel.setLayoutData(gridData);
+        offendingIconLabel.pack();
+
+        Label offendingModLabel = new Label(this, SWT.None);
+        offendingModLabel.setText(offendingProject.title);
+        gridData = new GridData();
+        offendingModLabel.setLayoutData(gridData);
+        offendingModLabel.pack();
+
+        Image trashCanIcon = new Image(device, TRASH_CAN);
+        Label trashCanIconLabel = new Label(this, SWT.None);
+        trashCanIconLabel.setImage(trashCanIcon);
+        trashCanIconLabel.setAutoscalingMode(AutoscalingMode.ENABLED);
+        gridData = new GridData();
+        gridData.heightHint = 25;
+        gridData.widthHint = 25;
+        gridData.grabExcessHorizontalSpace = true;
+        gridData.horizontalAlignment = SWT.RIGHT;
+        trashCanIconLabel.setLayoutData(gridData);
+        trashCanIconLabel.pack();
+
+        if (offendingVersion.name != null) {
+            Label versionLabel = new Label(this, SWT.None);
+            versionLabel.setText(offendingVersion.name);
+            gridData = new GridData();
+            versionLabel.setLayoutData(gridData);
+            versionLabel.setForeground(device.getSystemColor(SWT.COLOR_TITLE_INACTIVE_FOREGROUND));
+            versionLabel.pack();
+        }
+
+        Image downloadIcon = new Image(device, DOWNLOAD);
+        Label downloadIconLabel = new Label(this, SWT.None);
+        downloadIconLabel.setImage(downloadIcon);
+        downloadIconLabel.setAutoscalingMode(AutoscalingMode.ENABLED);
+        gridData = new GridData();
+        gridData.heightHint = 25;
+        gridData.widthHint = 25;
+        gridData.grabExcessHorizontalSpace = true;
+        gridData.horizontalAlignment = SWT.RIGHT;
+        downloadIconLabel.setLayoutData(gridData);
+        downloadIconLabel.pack();
+    }
+}

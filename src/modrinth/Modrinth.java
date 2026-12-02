@@ -52,6 +52,7 @@ public class Modrinth {
     static String VERSION_FILE_ENDPOINT = "https://api.modrinth.com/v2/version_file/";
     static String VERSION_FILES_ENDPOINT = "https://api.modrinth.com/v2/version_files";
     static String VERSION_ENDPOINT = "https://api.modrinth.com/v2/version/";
+    static String VERSIONS_ENDPOINT = "https://api.modrinth.com/v2/versions";
     static String PROJECT_ENDPOINT = "https://api.modrinth.com/v2/project/";
     static String PROJECTS_ENDPOINT = "https://api.modrinth.com/v2/projects";
 
@@ -120,7 +121,7 @@ public class Modrinth {
      * @throws IOException If the request fails.
      */
     static JSONArray getVersionsFromIdsAndOrSlugs(String[] idsAndOrSlugs) throws IOException {
-        StringBuilder sb = new StringBuilder(VERSION_ENDPOINT);
+        StringBuilder sb = new StringBuilder(VERSIONS_ENDPOINT);
         sb.append("?ids=%5B");
         boolean isFirst = true;
         for (String idAndOrSlug : idsAndOrSlugs) {

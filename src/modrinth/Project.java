@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
  *
  * @author Thaddeus Schelp
  */
-public class Project {
+public class Project implements Comparable<Project> {
     /**
      * The Type of a {@code Project}
      */
@@ -264,5 +264,10 @@ public class Project {
     @Override
     public String toString() {
         return title;
+    }
+
+    @Override
+    public int compareTo(Project o) {
+        return this.id.compareTo(o.id);
     }
 }

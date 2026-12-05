@@ -1,4 +1,5 @@
 import edu.princeton.cs.algs4.*;
+import edu.princeton.cs.algs4.Queue;
 import modrinth.Project;
 import modrinth.Version;
 
@@ -20,9 +21,8 @@ import org.eclipse.swt.widgets.Text;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -203,8 +203,11 @@ public class Main {
             dependencyQueue.enqueue(new Dep(projects[i], versions[i]));
         ST<String, Version> versionSt = new ST<>();
         ST<String, Project> projectSt = new ST<>();
+        ST<Project, TreeSet<Version>> projectToVersions = new ST<>();
         ST<String, Integer> idToIndex = new ST<>();
         List<String> indexToId = new ArrayList<>();
+        indexToId.add("ROOT");
+        idToIndex.put("ROOT", 0);
         int id = 0;  // ROOT = 0;
         while (!dependencyQueue.isEmpty()) {
             List<Version.Dependency> dependencies = new ArrayList<>();
@@ -213,18 +216,27 @@ public class Main {
                 // Add this project to the graph.
                 if (projectSt.contains(dependency.project.id)) continue;
                 projectSt.put(dependency.project.id, dependency.project);
-                idToIndex.put(dependency.project.id, ++id);
-                indexToId.add(dependency.project.id);
+//                idToIndex.put(dependency.project.id, ++id);
+//                indexToId.add(dependency.project.id);
 
                 // Add this the specific version or all compatible versions to the graph.
                 if (dependency.version != null) {
+                    TreeSet<Version> projectVersions = projectToVersions.get(dependency.project);
+                    if (projectVersions == null)
+                        projectToVersions.put(dependency.project, new TreeSet<>(Arrays.stream(new Version[]{dependency.version}).toList()));
+                    else
+                        if (projectVersions.contains(dependency.version)) continue;
+                        else projectVersions.add(dependency.version);
                     versionSt.put(dependency.version.id, dependency.version);
                     idToIndex.put(dependency.version.id, ++id);
                     indexToId.add(dependency.version.id);
                     dependencies.addAll(Arrays.stream(dependency.version.dependencies).toList());
                 }
                 else {
-                    for (Version version : dependency.project.getAllCompatibleVersions(loaderSelect.getText(), versionSelect.getText())) {
+                    if (projectToVersions.contains(dependency.project)) continue;
+                    TreeSet<Version> projectVersions = new TreeSet<>(Arrays.stream(dependency.project.getAllCompatibleVersions(loaderSelect.getText(), versionSelect.getText())).toList());
+                    projectToVersions.put(dependency.project, projectVersions);
+                    for (Version version : projectVersions) {
                         versionSt.put(version.id, version);
                         idToIndex.put(version.id, ++id);
                         indexToId.add(version.id);
@@ -254,21 +266,51 @@ public class Main {
                 dependencyQueue.enqueue(new Dep(newProject, null));
         }
 
-//        Digraph digraph = new Digraph(vertexCount);
-//        for (String v : required.keys())
-//            for (String dep : required.get(v))
-//                digraph.addEdge(idToIndex.get(v), idToIndex.get(dep));
-//
-//        // Find missing dependencies
-//        TopologicalX topological = new TopologicalX(digraph);
-//        for (Integer i : topological.order())
-//            if (missingDependenciesById.contains(indexToId.get(i)) && !versionsById.contains(indexToId.get(i)))
-//                System.out.println(missingDependenciesById.get(indexToId.get(i)).projectId);
+        // Build graph
+        Digraph digraph = new Digraph(id + 1 + projectSt.size());
+        for (Version version : versions)
+            digraph.addEdge(0, idToIndex.get(version.id));
+        for (String versionId : versionSt.keys()) {
+            Version version = versionSt.get(versionId);
+            for (Version.Dependency dependency : version.dependencies)
+                for (Version dep : projectToVersions.get(projectSt.get(dependency.projectId)))
+                    digraph.addEdge(idToIndex.get(version.id), idToIndex.get(dep.id));
+        }
+        int firstEndpoint = id + 1;
+        for (String projectId : projectSt.keys()) {
+            int endpoint = ++id;
+            for (Version version : projectToVersions.get(projectSt.get(projectId))) {
+                digraph.addEdge(idToIndex.get(version.id), endpoint);
+            }
+        }
 
-        IssueCard issueCard = new IssueCard(issuesArea, SWT.NONE, display, versions[0], projects[0], versions[1], projects[1]);
-        GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
-        issueCard.setLayoutData(gridData);
-        issueCard.pack();
+        // Find missing dependencies
+        TreeSet<Version> missing = new TreeSet<>();
+        BreadthFirstDirectedPaths bfdp = new BreadthFirstDirectedPaths(digraph, 0);
+        for (Integer endpoint : IntStream.range(firstEndpoint, id + 1).toArray()) {
+            for (Integer i : bfdp.pathTo(endpoint)) {
+                if (i == 0 || i >= firstEndpoint) continue;
+                Version version = versionSt.get(indexToId.get(i));
+                if (Arrays.stream(versions).anyMatch(v -> Objects.equals(v.id, version.id))) continue;
+                missing.add(version);
+            }
+        }
+
+        for (String versionId : versionSt.keys()) {
+            Version instigatingVersion = versionSt.get(versionId);
+            Project instigatingProject = projectSt.get(instigatingVersion.projectId);
+            for (Integer i : digraph.adj(idToIndex.get(versionId))) {
+                if (i == 0 || i >= firstEndpoint) continue;
+                Version offendingVersion = versionSt.get(indexToId.get(i));
+                if (missing.contains(offendingVersion)) {
+                    Project offendingProject = projectSt.get(offendingVersion.projectId);
+                    IssueCard issueCard = new IssueCard(issuesArea, SWT.NONE, display, instigatingVersion, instigatingProject, offendingVersion, offendingProject);
+                    GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+                    issueCard.setLayoutData(gridData);
+                    issueCard.pack();
+                }
+            }
+        }
     }
 
     /**

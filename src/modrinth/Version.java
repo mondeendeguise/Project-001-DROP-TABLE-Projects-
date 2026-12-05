@@ -20,7 +20,7 @@ import java.util.stream.IntStream;
  *
  * @author Thaddeus Schelp
  */
-public class Version {
+public class Version implements Comparable<Version> {
     /**
      * A dependency that a version has on something else
      */
@@ -219,5 +219,10 @@ public class Version {
     @Override
     public String toString() {
         return name;
+    }
+
+    @Override
+    public int compareTo(Version o) {
+        return this.id.compareTo(o.id);
     }
 }

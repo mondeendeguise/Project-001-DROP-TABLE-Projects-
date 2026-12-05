@@ -1,5 +1,5 @@
 import edu.princeton.cs.algs4.*;
-import edu.princeton.cs.algs4.Queue;
+import modrinth.Modrinth;
 import modrinth.Project;
 import modrinth.Version;
 
@@ -21,7 +21,11 @@ import org.eclipse.swt.widgets.Text;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.TreeSet;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -35,6 +39,9 @@ public class Main {
 
     private Version[] versions;
     private Project[] projects;
+
+    private final Queue<String> gameVersions = Modrinth.getGameVersions();
+    private final Queue<String> loaders = Modrinth.getLoaders();
 
     private final Display display = new Display();
     private final Shell shell = new Shell(display);
@@ -138,6 +145,10 @@ public class Main {
         versionSelect.setLayoutData(gridData);
         versionSelect.pack();
 
+        for (String version : gameVersions) {
+            versionSelect.add(version);
+        }
+
         Label loaderSelectLabel = new Label(contextArea, SWT.LEFT);
         loaderSelectLabel.setText("Loader:");
         gridData = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
@@ -148,6 +159,10 @@ public class Main {
         gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
         loaderSelect.setLayoutData(gridData);
         loaderSelect.pack();
+
+        for (String loader : loaders) {
+            loaderSelect.add(loader);
+        }
 
         // Mods
 
@@ -216,8 +231,6 @@ public class Main {
                 // Add this project to the graph.
                 if (projectSt.contains(dependency.project.id)) continue;
                 projectSt.put(dependency.project.id, dependency.project);
-//                idToIndex.put(dependency.project.id, ++id);
-//                indexToId.add(dependency.project.id);
 
                 // Add this the specific version or all compatible versions to the graph.
                 if (dependency.version != null) {

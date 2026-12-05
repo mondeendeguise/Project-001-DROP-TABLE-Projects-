@@ -1,5 +1,6 @@
 package modrinth;
 
+import edu.princeton.cs.algs4.Queue;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -56,6 +57,9 @@ public class Modrinth {
     static String PROJECT_ENDPOINT = "https://api.modrinth.com/v2/project/";
     static String PROJECTS_ENDPOINT = "https://api.modrinth.com/v2/projects";
     static String PROJECT_VERSION_ENDPOINT_EXTENSION = "/version";
+
+    static String GAME_VERSIONS_ENDPOINT = "https://api.modrinth.com/v2/tag/game_version";
+    static String LOADERS_ENDPOINT = "https://api.modrinth.com/v2/tag/loader";
 
     /**
      * Gets a version from its hash.
@@ -172,5 +176,58 @@ public class Modrinth {
         return new JSONArray(new JSONTokener(URI.create(sb)
                 .toURL()
                 .openStream()));
+    }
+
+    /**
+     * Gets all available _game_ versions excluding snapshots.
+     *
+     * @return All available _game_ versions.
+     */
+    public static Queue<String> getGameVersions() {
+        Queue<String> gameVersions = new Queue<>();
+        try {
+            JSONArray array = new JSONArray(new JSONTokener(URI.create(GAME_VERSIONS_ENDPOINT)
+                    .toURL()
+                    .openStream()));
+
+            for (int i = 0; i < array.length(); ++i) {
+                JSONObject obj = array.getJSONObject(i);
+                if (obj.getString("version_type").equals("snapshot"))
+                    continue;
+                gameVersions.enqueue(obj.getString("version"));
+            }
+        } catch (IOException e) {
+            System.err.println("failed to get game versions" + e);
+        }
+        return gameVersions;
+    }
+
+    /**
+     * Gets all available mod loaders.
+     *
+     * @return All available mod loaders.
+     */
+    public static Queue<String> getLoaders() {
+        Queue<String> loaders = new Queue<>();
+        try {
+            JSONArray array = new JSONArray(new JSONTokener(URI.create(LOADERS_ENDPOINT)
+                    .toURL()
+                    .openStream()));
+
+            for (int i = 0; i < array.length(); ++i) {
+                JSONObject obj = array.getJSONObject(i);
+                JSONArray supportedProjectTypes = obj.getJSONArray("supported_project_types");
+                boolean isModLoader = false;
+                for (int j = 0; j < supportedProjectTypes.length(); ++j)
+                    if (supportedProjectTypes.get(j).equals("mod"))
+                        isModLoader = true;
+
+                if (isModLoader)
+                    loaders.enqueue(obj.getString("name"));
+            }
+        } catch (IOException e) {
+            System.err.println("failed to get loaders" + e);
+        }
+        return loaders;
     }
 }

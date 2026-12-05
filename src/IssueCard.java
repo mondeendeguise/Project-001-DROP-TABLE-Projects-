@@ -67,16 +67,6 @@ public class IssueCard extends Composite {
         modLabel.setLayoutData(gridData);
         modLabel.pack();
 
-        if (instigatingVersion.name != null) {
-            Label versionLabel = new Label(this, SWT.None);
-            versionLabel.setText(instigatingVersion.name);
-            gridData = new GridData();
-            gridData.horizontalSpan = 2;
-            versionLabel.setLayoutData(gridData);
-            versionLabel.setForeground(device.getSystemColor(SWT.COLOR_TITLE_INACTIVE_FOREGROUND));
-            versionLabel.pack();
-        }
-
         Image trashCanIcon = new Image(device, TRASH_CAN);
         Button deleteButton = new Button(this, SWT.None);
         deleteButton.setImage(trashCanIcon);
@@ -86,8 +76,19 @@ public class IssueCard extends Composite {
         gridData.widthHint = 50;
         gridData.grabExcessHorizontalSpace = true;
         gridData.horizontalAlignment = SWT.RIGHT;
+        gridData.verticalSpan = 2;
         deleteButton.setLayoutData(gridData);
         deleteButton.pack();
+
+        if (instigatingVersion.name != null) {
+            Label versionLabel = new Label(this, SWT.None);
+            versionLabel.setText(instigatingVersion.name);
+            gridData = new GridData();
+            gridData.horizontalSpan = 2;
+            versionLabel.setLayoutData(gridData);
+            versionLabel.setForeground(device.getSystemColor(SWT.COLOR_TITLE_INACTIVE_FOREGROUND));
+            versionLabel.pack();
+        }
 
         Image downLeftBentArrow = new Image(device, DOWN_LEFT_BENT_ARROW);
         Label downLeftBentArrowIcon = new Label(this, SWT.None);
@@ -126,6 +127,7 @@ public class IssueCard extends Composite {
         gridData.widthHint = 50;
         gridData.grabExcessHorizontalSpace = true;
         gridData.horizontalAlignment = SWT.RIGHT;
+        gridData.verticalSpan = 2;
         downloadButton.setLayoutData(gridData);
         downloadButton.pack();
 

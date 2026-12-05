@@ -4,6 +4,7 @@ import modrinth.Project;
 import modrinth.Version;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.ScrolledComposite;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.events.SelectionListener;
 import org.eclipse.swt.layout.GridData;
@@ -47,7 +48,9 @@ public class Main {
     private final Shell shell = new Shell(display);
 
     Group modsArea;
+    ScrolledComposite modsScroller;
     Group issuesArea;
+    ScrolledComposite issuesScroller;
 
     private Text pathSelectText;
     private Combo versionSelect;
@@ -112,7 +115,6 @@ public class Main {
         if (Files.exists(Path.of(minecraftInstallation))) pathSelectText.setText(minecraftInstallation);
         else pathSelectText.setMessage(minecraftInstallation);
         gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
-//        gridData.widthHint = 350;
         pathSelectText.setLayoutData(gridData);
         pathSelectText.pack();
 
@@ -120,7 +122,6 @@ public class Main {
         pathSelectChoice.setText("Choose Directory");
         pathSelectChoice.addSelectionListener(new PathSelectionChoiceListener());
         gridData = new GridData(SWT.CENTER, SWT.CENTER, false, true);
-//        gridData.widthHint = 30;
         pathSelectChoice.setLayoutData(gridData);
         pathSelectChoice.pack();
 
@@ -165,24 +166,36 @@ public class Main {
         }
 
         // Mods
-
         modsLayout = new GridLayout();
-        modsArea = new Group(shell, SWT.SHADOW_ETCHED_OUT);
-        modsArea.setLayout(modsLayout);
         gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+        modsScroller = new ScrolledComposite(shell, SWT.V_SCROLL);
+        modsScroller.setLayout(modsLayout);
+        modsScroller.setLayoutData(gridData);
+        modsArea = new Group(modsScroller, SWT.SHADOW_ETCHED_OUT);
+        modsArea.setLayout(modsLayout);
         modsArea.setLayoutData(gridData);
+        modsScroller.setContent(modsArea);
+        modsScroller.setExpandHorizontal(true);
+        modsScroller.setExpandVertical(true);
+        modsScroller.setMinSize(modsArea.computeSize(SWT.DEFAULT, SWT.DEFAULT));
 
         Label modsLabel = new Label(modsArea, SWT.LEFT);
         modsLabel.setText("Mods");
         modsLabel.pack();
 
         // Issues
-
         issuesLayout = new GridLayout();
-        issuesArea = new Group(shell, SWT.SHADOW_ETCHED_OUT);
-        issuesArea.setLayout(issuesLayout);
         gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+        issuesScroller = new ScrolledComposite(shell, SWT.V_SCROLL);
+        issuesScroller.setLayout(issuesLayout);
+        issuesScroller.setLayoutData(gridData);
+        issuesArea = new Group(issuesScroller, SWT.NONE);
+        issuesArea.setLayout(issuesLayout);
         issuesArea.setLayoutData(gridData);
+        issuesScroller.setContent(issuesArea);
+        issuesScroller.setExpandHorizontal(true);
+        issuesScroller.setExpandVertical(true);
+        issuesScroller.setMinSize(issuesArea.computeSize(SWT.DEFAULT, SWT.DEFAULT));
 
         Label issuesLabel = new Label(issuesArea, SWT.LEFT);
         issuesLabel.setText("Issues");
@@ -211,6 +224,10 @@ public class Main {
             ModCard card = new ModCard(modsArea, SWT.NONE, display, versions[i], projects[i]);
             card.pack();
         }
+        modsScroller.setContent(modsArea);
+        modsScroller.setExpandHorizontal(true);
+        modsScroller.setExpandVertical(true);
+        modsScroller.setMinSize(modsArea.computeSize(SWT.DEFAULT, SWT.DEFAULT));
 
         // Find missing dependencies
         Queue<Dep> dependencyQueue = new Queue<>();
@@ -297,7 +314,7 @@ public class Main {
             }
         }
 
-        // Find missing dependencies
+        // Deduplicate
         TreeSet<Version> missing = new TreeSet<>();
         BreadthFirstDirectedPaths bfdp = new BreadthFirstDirectedPaths(digraph, 0);
         for (Integer endpoint : IntStream.range(firstEndpoint, id + 1).toArray()) {
@@ -309,6 +326,7 @@ public class Main {
             }
         }
 
+        // Resolve dependencies
         for (String versionId : versionSt.keys()) {
             Version instigatingVersion = versionSt.get(versionId);
             Project instigatingProject = projectSt.get(instigatingVersion.projectId);
@@ -318,13 +336,20 @@ public class Main {
                 if (missing.contains(offendingVersion)) {
                     Project offendingProject = projectSt.get(offendingVersion.projectId);
                     IssueCard issueCard = new IssueCard(issuesArea, SWT.NONE, display, instigatingVersion, instigatingProject, offendingVersion, offendingProject);
-                    GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+                    GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
+                    gridData.minimumHeight = 100;
                     issueCard.setLayoutData(gridData);
                     issueCard.pack();
                     missing.remove(offendingVersion);
                 }
             }
         }
+
+        issuesScroller.setContent(issuesArea);
+        issuesScroller.setExpandHorizontal(true);
+        issuesScroller.setExpandVertical(true);
+        issuesScroller.setMinSize(issuesArea.computeSize(SWT.DEFAULT, SWT.DEFAULT));
+
     }
 
     /**

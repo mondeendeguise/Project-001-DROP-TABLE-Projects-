@@ -7,6 +7,7 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
 
@@ -17,8 +18,8 @@ import org.eclipse.swt.widgets.Label;
  */
 public class IssueCard extends Composite {
     private static final ImageData DOWN_LEFT_BENT_ARROW = new ImageData("res/DownLeftBentArrow.png").scaledTo(50, 50);
-    private static final ImageData TRASH_CAN = new ImageData("res/TrashCan.png").scaledTo(25, 25);
-    private static final ImageData DOWNLOAD = new ImageData("res/Download.png").scaledTo(25, 25);
+    private static final ImageData TRASH_CAN = new ImageData("res/TrashCan.png").scaledTo(50, 50);
+    private static final ImageData DOWNLOAD = new ImageData("res/Download.png").scaledTo(50, 50);
 
 
     /**
@@ -62,7 +63,7 @@ public class IssueCard extends Composite {
         Label modLabel = new Label(this, SWT.None);
         modLabel.setText(instigatingProject.title);
         gridData = new GridData();
-        gridData.horizontalSpan = 3;
+        gridData.horizontalSpan = 2;
         modLabel.setLayoutData(gridData);
         modLabel.pack();
 
@@ -70,11 +71,23 @@ public class IssueCard extends Composite {
             Label versionLabel = new Label(this, SWT.None);
             versionLabel.setText(instigatingVersion.name);
             gridData = new GridData();
-            gridData.horizontalSpan = 3;
+            gridData.horizontalSpan = 2;
             versionLabel.setLayoutData(gridData);
             versionLabel.setForeground(device.getSystemColor(SWT.COLOR_TITLE_INACTIVE_FOREGROUND));
             versionLabel.pack();
         }
+
+        Image trashCanIcon = new Image(device, TRASH_CAN);
+        Button deleteButton = new Button(this, SWT.None);
+        deleteButton.setImage(trashCanIcon);
+        deleteButton.setAutoscalingMode(AutoscalingMode.ENABLED);
+        gridData = new GridData();
+        gridData.heightHint = 50;
+        gridData.widthHint = 50;
+        gridData.grabExcessHorizontalSpace = true;
+        gridData.horizontalAlignment = SWT.RIGHT;
+        deleteButton.setLayoutData(gridData);
+        deleteButton.pack();
 
         Image downLeftBentArrow = new Image(device, DOWN_LEFT_BENT_ARROW);
         Label downLeftBentArrowIcon = new Label(this, SWT.None);
@@ -104,17 +117,17 @@ public class IssueCard extends Composite {
         offendingModLabel.setLayoutData(gridData);
         offendingModLabel.pack();
 
-        Image trashCanIcon = new Image(device, TRASH_CAN);
-        Label trashCanIconLabel = new Label(this, SWT.None);
-        trashCanIconLabel.setImage(trashCanIcon);
-        trashCanIconLabel.setAutoscalingMode(AutoscalingMode.ENABLED);
+        Image downloadIcon = new Image(device, DOWNLOAD);
+        Button downloadButton = new Button(this, SWT.None);
+        downloadButton.setImage(downloadIcon);
+        downloadButton.setAutoscalingMode(AutoscalingMode.ENABLED);
         gridData = new GridData();
-        gridData.heightHint = 25;
-        gridData.widthHint = 25;
+        gridData.heightHint = 50;
+        gridData.widthHint = 50;
         gridData.grabExcessHorizontalSpace = true;
         gridData.horizontalAlignment = SWT.RIGHT;
-        trashCanIconLabel.setLayoutData(gridData);
-        trashCanIconLabel.pack();
+        downloadButton.setLayoutData(gridData);
+        downloadButton.pack();
 
         if (offendingVersion.name != null) {
             Label versionLabel = new Label(this, SWT.None);
@@ -124,17 +137,5 @@ public class IssueCard extends Composite {
             versionLabel.setForeground(device.getSystemColor(SWT.COLOR_TITLE_INACTIVE_FOREGROUND));
             versionLabel.pack();
         }
-
-        Image downloadIcon = new Image(device, DOWNLOAD);
-        Label downloadIconLabel = new Label(this, SWT.None);
-        downloadIconLabel.setImage(downloadIcon);
-        downloadIconLabel.setAutoscalingMode(AutoscalingMode.ENABLED);
-        gridData = new GridData();
-        gridData.heightHint = 25;
-        gridData.widthHint = 25;
-        gridData.grabExcessHorizontalSpace = true;
-        gridData.horizontalAlignment = SWT.RIGHT;
-        downloadIconLabel.setLayoutData(gridData);
-        downloadIconLabel.pack();
     }
 }

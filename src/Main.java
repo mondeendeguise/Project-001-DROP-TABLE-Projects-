@@ -308,6 +308,7 @@ public class Main {
                     GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
                     issueCard.setLayoutData(gridData);
                     issueCard.pack();
+                    missing.remove(offendingVersion);
                 }
             }
         }

@@ -192,7 +192,9 @@ public class Version {
         }
 
         Version[] versions = new Version[array.length()];
-        IntStream.range(0, array.length()).parallel().forEach(i -> versions[i] = new Version(array.getJSONObject(i)));
+        IntStream.range(0, array.length())
+                .parallel()
+                .forEach(i -> versions[i] = new Version(array.getJSONObject(i)));
 
         ST<String, Version> st = new ST<>();
         for (Version version : versions)
@@ -212,5 +214,10 @@ public class Version {
             return new Project(Modrinth.getProjectFromIdOrSlug(projectId));
         } catch (IOException _) {}
         return null;
+    }
+
+    @Override
+    public String toString() {
+        return name;
     }
 }

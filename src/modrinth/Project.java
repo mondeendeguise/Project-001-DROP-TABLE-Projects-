@@ -212,15 +212,37 @@ public class Project {
     }
 
     /**
+     * Retrieves all versions of this project that are compatible with the specified loader and version.
+     * @param loader The loader to filter with.
+     * @param version The version to filter with.
+     * @return An array of compatible versions.
+     */
+    public Version[] getAllCompatibleVersions(String loader, String version) {
+        try {
+            JSONArray array = Modrinth.getCompatibleVersions(this.id, loader, version);
+            Version[] versions = new Version[array.length()];
+            for (int i = 0; i < array.length(); i++)
+                versions[i] = new Version(array.getJSONObject(i));
+            return versions;
+        } catch (IOException _) {
+            return new Version[0];
+        }
+    }
+
+    /**
      * Retrieves Modrinth projects matching the specified project IDs, slugs, or a mixture of both.
      * If the request fails, an empty array is returned.
      * @param idsAndOrSlugs The project IDs and/or slugs to retrieve.
      * @return An array of matching Project objects, or an empty array if the request fails.
      */
     public static Project[] fromIdsAndOrSlugs(String[] idsAndOrSlugs) {
+        idsAndOrSlugs = Arrays.stream(idsAndOrSlugs)
+                .distinct().toArray(String[]::new);
         JSONArray array;
         try {
-            array = Modrinth.getProjectsFromIdsAndOrSlugs(idsAndOrSlugs);
+            array = Modrinth.getProjectsFromIdsAndOrSlugs(
+                    idsAndOrSlugs
+            );
         } catch (IOException _) {
             return new Project[0];
         }
@@ -232,8 +254,15 @@ public class Project {
         for (Project project : projects)
             st.put(project.id, project);
         int i = 0;
-        for (String idAndOrSlug : idsAndOrSlugs)
-            projects[i++] = st.get(idAndOrSlug);
+        for (String idAndOrSlug : idsAndOrSlugs) {
+            Project project = st.get(idAndOrSlug);
+            if (project != null) projects[i++] = project;
+        }
         return projects;
+    }
+
+    @Override
+    public String toString() {
+        return title;
     }
 }

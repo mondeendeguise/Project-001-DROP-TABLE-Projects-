@@ -55,6 +55,7 @@ public class Modrinth {
     static String VERSIONS_ENDPOINT = "https://api.modrinth.com/v2/versions";
     static String PROJECT_ENDPOINT = "https://api.modrinth.com/v2/project/";
     static String PROJECTS_ENDPOINT = "https://api.modrinth.com/v2/projects";
+    static String PROJECT_VERSION_ENDPOINT_EXTENSION = "/version";
 
     /**
      * Gets a version from its hash.
@@ -152,6 +153,23 @@ public class Modrinth {
         }
         sb.append("%5D");
         return new JSONArray(new JSONTokener(URI.create(sb.toString())
+                .toURL()
+                .openStream()));
+    }
+
+    /**
+     * Gets projects from their IDs or slugs.
+     * @param projectIdOrSlug The ID or slug of the project to get versions of.
+     * @param loader The loader to get versions for.
+     * @param version The version to get versions for.
+     * @return The compatible versions.
+     * @throws IOException If the request fails.
+     */
+    static JSONArray getCompatibleVersions(String projectIdOrSlug, String loader, String version) throws IOException {
+        String sb = PROJECT_ENDPOINT + projectIdOrSlug + PROJECT_VERSION_ENDPOINT_EXTENSION +
+                "?loaders=%5B%22" + loader + "%22%5D" +
+                "&game_versions=%5B%22" + version + "%22%5D";
+        return new JSONArray(new JSONTokener(URI.create(sb)
                 .toURL()
                 .openStream()));
     }

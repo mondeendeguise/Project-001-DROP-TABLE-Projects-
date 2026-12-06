@@ -19,6 +19,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,8 +37,6 @@ import java.util.stream.Stream;
  * @author Ash Bullock
  */
 public class Main {
-    private String minecraftInstallation = getDefaultMinecraftInstallation();
-
     private Version[] versions;
     private Project[] projects;
 
@@ -47,14 +46,16 @@ public class Main {
     private final Display display = new Display();
     private final Shell shell = new Shell(display);
 
-    Group modsArea;
-    ScrolledComposite modsScroller;
-    Group issuesArea;
-    ScrolledComposite issuesScroller;
+    private Group modsArea;
+    private ScrolledComposite modsScroller;
+    private Group issuesArea;
+    private ScrolledComposite issuesScroller;
 
     private Text pathSelectText;
     private Combo versionSelect;
     private Combo loaderSelect;
+
+    private final AppData data = new AppData();
 
     /**
      * Gets the default Minecraft installation path.
@@ -73,6 +74,8 @@ public class Main {
      * Main client. Handles the application's logic and GUI.
      */
     void main() {
+        data.minecraftDirectory = new File(getDefaultMinecraftInstallation());
+
         GridLayout appLayout;
         GridLayout contextLayout;
         GridLayout modsLayout;
@@ -112,8 +115,8 @@ public class Main {
         pathSelectLabel.pack();
 
         pathSelectText = new Text(pathArea, SWT.LEFT);
-        if (Files.exists(Path.of(minecraftInstallation))) pathSelectText.setText(minecraftInstallation);
-        else pathSelectText.setMessage(minecraftInstallation);
+        if (Files.exists(data.minecraftDirectory.toPath())) pathSelectText.setText(data.minecraftDirectory.toString());
+        else pathSelectText.setMessage(data.minecraftDirectory.toString());
         gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
         pathSelectText.setLayoutData(gridData);
         pathSelectText.pack();
@@ -314,7 +317,7 @@ public class Main {
             }
         }
 
-        // Deduplicate
+        // Deduplicate and filter
         TreeSet<Version> missing = new TreeSet<>();
         BreadthFirstDirectedPaths bfdp = new BreadthFirstDirectedPaths(digraph, 0);
         for (Integer endpoint : IntStream.range(firstEndpoint, id + 1).toArray()) {
@@ -323,6 +326,7 @@ public class Main {
                 Version version = versionSt.get(indexToId.get(i));
                 if (Arrays.stream(versions).anyMatch(v -> Objects.equals(v.id, version.id))) continue;
                 missing.add(version);
+                break;
             }
         }
 
@@ -335,7 +339,7 @@ public class Main {
                 Version offendingVersion = versionSt.get(indexToId.get(i));
                 if (missing.contains(offendingVersion)) {
                     Project offendingProject = projectSt.get(offendingVersion.projectId);
-                    IssueCard issueCard = new IssueCard(issuesArea, SWT.NONE, display, instigatingVersion, instigatingProject, offendingVersion, offendingProject);
+                    IssueCard issueCard = new IssueCard(data, issuesArea, SWT.NONE, display, instigatingVersion, instigatingProject, offendingVersion, offendingProject);
                     GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
                     gridData.minimumHeight = 100;
                     issueCard.setLayoutData(gridData);
@@ -359,10 +363,10 @@ public class Main {
         @Override
         public void widgetSelected(SelectionEvent selectionEvent) {
             DirectoryDialog fd = new DirectoryDialog(shell);
-            fd.setFilterPath(minecraftInstallation);
+            fd.setFilterPath(data.minecraftDirectory.toString());
             String path = fd.open();
             if (path != null) {
-                minecraftInstallation = path;
+                data.minecraftDirectory = new File(path);
                 pathSelectText.setText(path);
             }
         }
@@ -385,7 +389,9 @@ public class Main {
                 return;
             }
 
-            Path modsPath = Path.of(pathSelectText.getText() + "/mods");
+            data.minecraftDirectory = new File(pathSelectText.getText());
+
+            Path modsPath = data.minecraftDirectory.toPath().resolve("mods");
             if (Files.notExists(modsPath)) {
                 try {
                     Files.createDirectory(modsPath);

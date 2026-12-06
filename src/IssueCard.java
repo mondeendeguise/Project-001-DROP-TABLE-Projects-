@@ -1,6 +1,9 @@
+import modrinth.File;
 import modrinth.Project;
 import modrinth.Version;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.SelectionEvent;
+import org.eclipse.swt.events.SelectionListener;
 import org.eclipse.swt.graphics.AutoscalingMode;
 import org.eclipse.swt.graphics.Device;
 import org.eclipse.swt.graphics.Image;
@@ -11,29 +14,33 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
 
+import java.nio.file.Path;
+
 /**
  * A card that displays information about an issue.
  *
  * @author Thaddeus Schelp
  */
 public class IssueCard extends Composite {
-    private static final ImageData DOWN_LEFT_BENT_ARROW = new ImageData("res/DownLeftBentArrow.png").scaledTo(50, 50);
+    private static final ImageData DOWN_RIGHT_BENT_ARROW = new ImageData("res/DownRightBentArrow.png").scaledTo(50, 50);
     private static final ImageData TRASH_CAN = new ImageData("res/TrashCan.png").scaledTo(50, 50);
     private static final ImageData DOWNLOAD = new ImageData("res/Download.png").scaledTo(50, 50);
 
+    final private AppData data;
 
     /**
      * Creates an issue card composite that displays the projects and versions involved in an issue.
      *
-     * @param parent the parent composite that contains this issue card
-     * @param style the SWT style flags to apply to this composite
-     * @param device the SWT device used to create images and retrieve system colors
+     * @param parent             the parent composite that contains this issue card
+     * @param style              the SWT style flags to apply to this composite
+     * @param device             the SWT device used to create images and retrieve system colors
      * @param instigatingVersion the version that caused or triggered the issue
      * @param instigatingProject the project that caused or triggered the issue
-     * @param offendingVersion the missing or conflicting version
-     * @param offendingProject the missing or conflicting project
+     * @param offendingVersion   the missing or conflicting version
+     * @param offendingProject   the missing or conflicting project
      */
-    IssueCard(Composite parent,
+    IssueCard(AppData data,
+              Composite parent,
               int style,
               Device device,
               Version instigatingVersion,
@@ -42,6 +49,7 @@ public class IssueCard extends Composite {
               Project offendingProject
     ) {
         super(parent, style);
+        this.data = data;
 
         GridLayout layout = new GridLayout();
         layout.numColumns = 4;
@@ -68,7 +76,8 @@ public class IssueCard extends Composite {
         modLabel.pack();
 
         Image trashCanIcon = new Image(device, TRASH_CAN);
-        Button deleteButton = new Button(this, SWT.None);
+        Button deleteButton = new Button(this, SWT.PUSH | SWT.CENTER);
+        deleteButton.addSelectionListener(new DeleteButtonListener(instigatingVersion));
         deleteButton.setImage(trashCanIcon);
         deleteButton.setAutoscalingMode(AutoscalingMode.ENABLED);
         gridData = new GridData();
@@ -90,7 +99,7 @@ public class IssueCard extends Composite {
             versionLabel.pack();
         }
 
-        Image downLeftBentArrow = new Image(device, DOWN_LEFT_BENT_ARROW);
+        Image downLeftBentArrow = new Image(device, DOWN_RIGHT_BENT_ARROW);
         Label downLeftBentArrowIcon = new Label(this, SWT.None);
         downLeftBentArrowIcon.setImage(downLeftBentArrow);
         downLeftBentArrowIcon.setAutoscalingMode(AutoscalingMode.ENABLED);
@@ -119,7 +128,7 @@ public class IssueCard extends Composite {
         offendingModLabel.pack();
 
         Image downloadIcon = new Image(device, DOWNLOAD);
-        Button downloadButton = new Button(this, SWT.None);
+        Button downloadButton = new Button(this, SWT.PUSH | SWT.CENTER);
         downloadButton.setImage(downloadIcon);
         downloadButton.setAutoscalingMode(AutoscalingMode.ENABLED);
         gridData = new GridData();
@@ -138,6 +147,28 @@ public class IssueCard extends Composite {
             versionLabel.setLayoutData(gridData);
             versionLabel.setForeground(device.getSystemColor(SWT.COLOR_TITLE_INACTIVE_FOREGROUND));
             versionLabel.pack();
+        }
+    }
+
+
+    private class DeleteButtonListener implements SelectionListener {
+        Version version;
+
+        DeleteButtonListener(Version version) {
+            this.version = version;
+        }
+
+        @Override
+        public void widgetSelected(SelectionEvent selectionEvent) {
+            for (File modFile : version.files) {
+                Path mods = data.minecraftDirectory.toPath().resolve("mods");
+                mods.resolve(modFile.filename).toFile().renameTo(mods.resolve(modFile.filename + ".disabled").toFile());
+            }
+        }
+
+        @Override
+        public void widgetDefaultSelected(SelectionEvent selectionEvent) {
+
         }
     }
 }

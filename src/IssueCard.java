@@ -195,10 +195,14 @@ public class IssueCard extends Composite {
             Path mods = data.minecraftDirectory.toPath().resolve("mods");
             for (File modFile : version.files) {
                 if (!modFile.primary) continue;
-                try(FileOutputStream fos = new FileOutputStream(mods.resolve(modFile.filename).toFile())) {
-                    ReadableByteChannel rbc = Channels.newChannel(modFile.url.openStream());
-                    fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
-                } catch (IOException _) {}
+                java.io.File potentialDisabledFile = new java.io.File(mods.resolve(modFile.filename) + ".disabled");
+                if (potentialDisabledFile.exists())
+                    potentialDisabledFile.renameTo(mods.resolve(modFile.filename).toFile());
+                else
+                    try(FileOutputStream fos = new FileOutputStream(mods.resolve(modFile.filename).toFile())) {
+                        ReadableByteChannel rbc = Channels.newChannel(modFile.url.openStream());
+                        fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
+                    } catch (IOException _) {}
                 data.main.versions = Arrays.copyOf(data.main.versions, data.main.versions.length + 1);
                 data.main.versions[data.main.versions.length - 1] = version;
                 data.main.projects = Arrays.copyOf(data.main.projects, data.main.projects.length + 1);

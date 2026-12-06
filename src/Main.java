@@ -35,6 +35,7 @@ import java.util.stream.Stream;
  * Main class for the dependency resolver.
  *
  * @author Ash Bullock
+ * @author Thaddeus Schelp
  */
 public class Main {
     public Version[] versions;

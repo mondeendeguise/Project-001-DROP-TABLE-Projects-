@@ -157,7 +157,9 @@ public class IssueCard extends Composite {
         }
     }
 
-
+    /**
+     * Handles deleting offending versions when delete button is pressed.
+     */
     private class DeleteButtonListener implements SelectionListener {
         final Version version;
 
@@ -181,6 +183,9 @@ public class IssueCard extends Composite {
         }
     }
 
+    /**
+     * Handles installing dependent mods when install button is pressed.
+     */
     private class InstallButtonListener implements SelectionListener {
         final Version version;
         final Project project;

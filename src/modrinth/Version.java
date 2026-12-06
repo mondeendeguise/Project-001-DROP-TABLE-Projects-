@@ -74,6 +74,7 @@ public class Version implements Comparable<Version> {
     public String[] loaders;
     /// Whether the version is featured or not
     final public boolean featured;
+    /// The status of the version
     public Modrinth.Status status;
     /// The ID of the version, encoded as a base62 string
     final public String id;
@@ -81,6 +82,7 @@ public class Version implements Comparable<Version> {
     final public String projectId;
     /// The ID of the author who published this version
     final public String authorId;
+    /// The date this version was publishes
     final public String publishDate;
     /// The number of times this version has been downloaded
     final public int downloadCount;

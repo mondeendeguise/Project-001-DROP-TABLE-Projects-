@@ -86,13 +86,17 @@ public class Project implements Comparable<Project> {
     final public ImageData[] gallery;
     /// The ID of the moderation thread associated with this project
     final public String thread_id;
+    /// The monetization status of the project
     final public Monetization monetization;
+    public String thread_id;
+    /// The monetization status of the project
+    public Monetization monetization;
     /// The slug of a project, used for vanity URLs. Regex: ^[\w!@$()`.+,"\-']{3,64}$
     final public String slug;
     /// The ID of the organization that owns this project
     final public String organization;
     /// The requested status when submitting for review or scheduling the project for release.
-    /// Approved status refers to “final public” visibility.
+    /// Approved status refers to “Public” visibility.
     public Modrinth.Status requested;
     /// The date the project was first published
     final public String datePublished;

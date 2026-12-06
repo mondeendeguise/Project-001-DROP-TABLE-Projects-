@@ -174,8 +174,8 @@ public class IssueCard extends Composite {
             Path mods = data.minecraftDirectory.toPath().resolve("mods");
             for (File modFile : version.files)
                 mods.resolve(modFile.filename).toFile().renameTo(mods.resolve(modFile.filename + ".disabled").toFile());
-            data.main.versions = Arrays.stream(data.main.versions).filter(v -> Objects.equals(v.id, version.id)).toArray(Version[]::new);
-            data.main.projects = Arrays.stream(data.main.projects).filter(p -> Objects.equals(p.id, version.projectId)).toArray(Project[]::new);
+            data.main.versions = Arrays.stream(data.main.versions).filter(v -> !Objects.equals(v.id, version.id)).toArray(Version[]::new);
+            data.main.projects = Arrays.stream(data.main.projects).filter(p -> !Objects.equals(p.id, version.projectId)).toArray(Project[]::new);
             data.main.populateMods();
         }
 

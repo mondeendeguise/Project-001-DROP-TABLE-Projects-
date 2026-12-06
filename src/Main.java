@@ -37,18 +37,20 @@ import java.util.stream.Stream;
  * @author Ash Bullock
  */
 public class Main {
-    private Version[] versions;
-    private Project[] projects;
+    public Version[] versions;
+    public Project[] projects;
+    private ModCard[] modCards;
+    private IssueCard[] issueCards;
 
     private final Queue<String> gameVersions = Modrinth.getGameVersions();
     private final Queue<String> loaders = Modrinth.getLoaders();
 
-    private final Display display = new Display();
+    public final Display display = new Display();
     private final Shell shell = new Shell(display);
 
-    private Group modsArea;
+    public Group modsArea;
     private ScrolledComposite modsScroller;
-    private Group issuesArea;
+    public Group issuesArea;
     private ScrolledComposite issuesScroller;
 
     private Text pathSelectText;
@@ -75,6 +77,7 @@ public class Main {
      */
     void main() {
         data.minecraftDirectory = new File(getDefaultMinecraftInstallation());
+        data.main = this;
 
         GridLayout appLayout;
         GridLayout contextLayout;
@@ -219,18 +222,28 @@ public class Main {
 
     record Dep(Project project, Version version) {}
 
-    /**
-     * Populates the mods area with mod cards.
-     */
-    private void populateMods() {
+    public void updateModList() {
+        if (modCards != null)
+            for (ModCard card : modCards)
+                if (card != null)
+                    card.dispose();
+        modCards = new ModCard[versions.length];
         for (int i = 0; i < versions.length; ++i) {
-            ModCard card = new ModCard(modsArea, SWT.NONE, display, versions[i], projects[i]);
-            card.pack();
+            modCards[i] = new ModCard(modsArea, SWT.NONE, display, versions[i], projects[i]);
+            modCards[i].pack();
         }
+        modsArea.layout();
         modsScroller.setContent(modsArea);
         modsScroller.setExpandHorizontal(true);
         modsScroller.setExpandVertical(true);
         modsScroller.setMinSize(modsArea.computeSize(SWT.DEFAULT, SWT.DEFAULT));
+    }
+
+    /**
+     * Populates the mods area with mod cards.
+     */
+    public void populateMods() {
+        updateModList();
 
         // Find missing dependencies
         Queue<Dep> dependencyQueue = new Queue<>();
@@ -330,7 +343,10 @@ public class Main {
             }
         }
 
-        // Resolve dependencies
+        // Resolve dependencies and build issue cards
+        List<IssueCard> tmpIssueCards = new ArrayList<>();
+        GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
+        gridData.minimumHeight = 100;
         for (String versionId : versionSt.keys()) {
             Version instigatingVersion = versionSt.get(versionId);
             Project instigatingProject = projectSt.get(instigatingVersion.projectId);
@@ -340,20 +356,25 @@ public class Main {
                 if (missing.contains(offendingVersion)) {
                     Project offendingProject = projectSt.get(offendingVersion.projectId);
                     IssueCard issueCard = new IssueCard(data, issuesArea, SWT.NONE, display, instigatingVersion, instigatingProject, offendingVersion, offendingProject);
-                    GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
-                    gridData.minimumHeight = 100;
                     issueCard.setLayoutData(gridData);
-                    issueCard.pack();
+                    tmpIssueCards.add(issueCard);
                     missing.remove(offendingVersion);
                 }
             }
         }
 
+        if (issueCards != null)
+            for (IssueCard card : issueCards)
+                if (card != null)
+                    card.dispose();
+        issueCards = tmpIssueCards.toArray(new IssueCard[0]);
+        for (IssueCard issueCard : issueCards)
+            issueCard.pack();
+        issuesArea.layout();
         issuesScroller.setContent(issuesArea);
         issuesScroller.setExpandHorizontal(true);
         issuesScroller.setExpandVertical(true);
         issuesScroller.setMinSize(issuesArea.computeSize(SWT.DEFAULT, SWT.DEFAULT));
-
     }
 
     /**

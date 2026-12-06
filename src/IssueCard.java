@@ -14,7 +14,13 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.channels.Channels;
+import java.nio.channels.ReadableByteChannel;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * A card that displays information about an issue.
@@ -129,6 +135,7 @@ public class IssueCard extends Composite {
 
         Image downloadIcon = new Image(device, DOWNLOAD);
         Button downloadButton = new Button(this, SWT.PUSH | SWT.CENTER);
+        downloadButton.addSelectionListener(new InstallButtonListener(offendingVersion, offendingProject));
         downloadButton.setImage(downloadIcon);
         downloadButton.setAutoscalingMode(AutoscalingMode.ENABLED);
         gridData = new GridData();
@@ -160,9 +167,43 @@ public class IssueCard extends Composite {
 
         @Override
         public void widgetSelected(SelectionEvent selectionEvent) {
-            for (File modFile : version.files) {
-                Path mods = data.minecraftDirectory.toPath().resolve("mods");
+            Path mods = data.minecraftDirectory.toPath().resolve("mods");
+            for (File modFile : version.files)
                 mods.resolve(modFile.filename).toFile().renameTo(mods.resolve(modFile.filename + ".disabled").toFile());
+            data.main.versions = Arrays.stream(data.main.versions).filter(v -> Objects.equals(v.id, version.id)).toArray(Version[]::new);
+            data.main.projects = Arrays.stream(data.main.projects).filter(p -> Objects.equals(p.id, version.projectId)).toArray(Project[]::new);
+            data.main.populateMods();
+        }
+
+        @Override
+        public void widgetDefaultSelected(SelectionEvent selectionEvent) {
+
+        }
+    }
+
+    private class InstallButtonListener implements SelectionListener {
+        Version version;
+        Project project;
+
+        InstallButtonListener(Version version, Project project) {
+            this.version = version;
+            this.project = project;
+        }
+
+        @Override
+        public void widgetSelected(SelectionEvent selectionEvent) {
+            Path mods = data.minecraftDirectory.toPath().resolve("mods");
+            for (File modFile : version.files) {
+                if (!modFile.primary) continue;
+                try(FileOutputStream fos = new FileOutputStream(mods.resolve(modFile.filename).toFile())) {
+                    ReadableByteChannel rbc = Channels.newChannel(modFile.url.openStream());
+                    fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
+                } catch (IOException _) {}
+                data.main.versions = Arrays.copyOf(data.main.versions, data.main.versions.length + 1);
+                data.main.versions[data.main.versions.length - 1] = version;
+                data.main.projects = Arrays.copyOf(data.main.projects, data.main.projects.length + 1);
+                data.main.projects[data.main.projects.length - 1] = project;
+                data.main.populateMods();
             }
         }
 

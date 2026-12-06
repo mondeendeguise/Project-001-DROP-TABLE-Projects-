@@ -380,6 +380,8 @@ public class Main {
 
     /**
      * Handles the selection of a path in the path selection text entry.
+     *
+     * @author Ash Bullock
      */
     private class PathSelectionChoiceListener implements SelectionListener {
         @Override
@@ -399,6 +401,8 @@ public class Main {
 
     /**
      * Handles the path when the open button is pressed.
+     *
+     * @author Ash Bullock
      */
     private class PathSelectionGoListener implements SelectionListener {
         @Override

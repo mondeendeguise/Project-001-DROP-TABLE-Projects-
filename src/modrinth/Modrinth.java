@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
  * A class for interacting with the Modrinth API.
  *
  * @author Thaddeus Schelp
+ * @author Ash Bullock
  */
 public class Modrinth {
     /**

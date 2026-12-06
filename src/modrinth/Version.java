@@ -184,6 +184,8 @@ public class Version implements Comparable<Version> {
      * @return An array of matching Version objects, or an empty array if the request fails.
      */
     public static Version[] fromIdsAndOrSlugs(String[] idsAndOrSlugs) {
+        idsAndOrSlugs = Arrays.stream(idsAndOrSlugs)
+                .distinct().toArray(String[]::new);
         JSONArray array;
         try {
             array = Modrinth.getVersionsFromIdsAndOrSlugs(idsAndOrSlugs);

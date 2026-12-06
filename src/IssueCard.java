@@ -159,7 +159,7 @@ public class IssueCard extends Composite {
 
 
     private class DeleteButtonListener implements SelectionListener {
-        Version version;
+        final Version version;
 
         DeleteButtonListener(Version version) {
             this.version = version;
@@ -182,8 +182,8 @@ public class IssueCard extends Composite {
     }
 
     private class InstallButtonListener implements SelectionListener {
-        Version version;
-        Project project;
+        final Version version;
+        final Project project;
 
         InstallButtonListener(Version version, Project project) {
             this.version = version;

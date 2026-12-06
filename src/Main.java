@@ -393,9 +393,7 @@ public class Main {
         }
 
         @Override
-        public void widgetDefaultSelected(SelectionEvent selectionEvent) {
-            // TODO: figure out what to put here
-        }
+        public void widgetDefaultSelected(SelectionEvent selectionEvent) {}
     }
 
     /**
@@ -429,14 +427,11 @@ public class Main {
                 }
                 projects = Project.fromIdsAndOrSlugs(ids);
                 populateMods();
-            } catch (IOException e) {
-                throw new RuntimeException(e); // TODO
-            }
+            } catch (IOException _) {}
         }
 
         @Override
         public void widgetDefaultSelected(SelectionEvent selectionEvent) {
-            // TODO: figure out what to put here
         }
     }
 }

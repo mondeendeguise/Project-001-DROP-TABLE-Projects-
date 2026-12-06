@@ -36,13 +36,13 @@ public class Version implements Comparable<Version> {
         }
 
         /// The ID of the version that this version depends on
-        public String versionId;
+        final public String versionId;
         /// The ID of the project that this version depends on
-        public String projectId;
+        final public String projectId;
         /// The file name of the dependency, mostly used for showing external dependencies on modpacks
-        public String filename;
+        final public String filename;
         /// The type of dependency that this version has
-        public Type type;
+        final public Type type;
 
         public Dependency(JSONObject obj) {
             versionId = obj.optString("version_id");
@@ -59,11 +59,11 @@ public class Version implements Comparable<Version> {
     }
 
     /// The name of this version
-    public String name;
+    final public String name;
     /// The version number. Ideally will follow semantic versioning
-    public String number;
+    final public String number;
     /// The changelog for this version
-    public String changelog;
+    final public String changelog;
     /// A list of specific versions of projects that this version depends on
     public Dependency[] dependencies;
     /// A list of versions of Minecraft that this version supports
@@ -73,20 +73,20 @@ public class Version implements Comparable<Version> {
     /// The mod loaders that this version supports. In case of resource packs, use “minecraft”
     public String[] loaders;
     /// Whether the version is featured or not
-    public boolean featured;
+    final public boolean featured;
     public Modrinth.Status status;
     /// The ID of the version, encoded as a base62 string
-    public String id;
+    final public String id;
     /// The ID of the project this version is for
-    public String projectId;
+    final public String projectId;
     /// The ID of the author who published this version
-    public String authorId;
-    public String publishDate;
+    final public String authorId;
+    final public String publishDate;
     /// The number of times this version has been downloaded
-    public int downloadCount;
+    final public int downloadCount;
     /// The environment a project or version supports. For an explanation of each environment, see the blog post
     /// [here](https://modrinth.com/news/article/new-environments/#new-system)
-    public Modrinth.Environment environment;
+    final public Modrinth.Environment environment;
     /// A list of files available for download for this version
     public modrinth.File[] files;
 

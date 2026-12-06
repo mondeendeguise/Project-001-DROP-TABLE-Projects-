@@ -50,16 +50,15 @@ public class Modrinth {
         UNKNOWN
     }
 
-    static String VERSION_FILE_ENDPOINT = "https://api.modrinth.com/v2/version_file/";
-    static String VERSION_FILES_ENDPOINT = "https://api.modrinth.com/v2/version_files";
-    static String VERSION_ENDPOINT = "https://api.modrinth.com/v2/version/";
-    static String VERSIONS_ENDPOINT = "https://api.modrinth.com/v2/versions";
-    static String PROJECT_ENDPOINT = "https://api.modrinth.com/v2/project/";
-    static String PROJECTS_ENDPOINT = "https://api.modrinth.com/v2/projects";
-    static String PROJECT_VERSION_ENDPOINT_EXTENSION = "/version";
-
-    static String GAME_VERSIONS_ENDPOINT = "https://api.modrinth.com/v2/tag/game_version";
-    static String LOADERS_ENDPOINT = "https://api.modrinth.com/v2/tag/loader";
+    final static String VERSION_FILE_ENDPOINT = "https://api.modrinth.com/v2/version_file/";
+    final static String VERSION_FILES_ENDPOINT = "https://api.modrinth.com/v2/version_files";
+    final static String VERSION_ENDPOINT = "https://api.modrinth.com/v2/version/";
+    final static String VERSIONS_ENDPOINT = "https://api.modrinth.com/v2/versions";
+    final static String PROJECT_ENDPOINT = "https://api.modrinth.com/v2/project/";
+    final static String PROJECTS_ENDPOINT = "https://api.modrinth.com/v2/projects";
+    final static String PROJECT_VERSION_ENDPOINT_EXTENSION = "/version";
+    final static String GAME_VERSIONS_ENDPOINT = "https://api.modrinth.com/v2/tag/game_version";
+    final static String LOADERS_ENDPOINT = "https://api.modrinth.com/v2/tag/loader";
 
     /**
      * Gets a version from its hash.

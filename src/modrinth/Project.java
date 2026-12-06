@@ -47,61 +47,61 @@ public class Project implements Comparable<Project> {
     public record License (String id, String name, URL url) {}
 
     /// The ID of the project, encoded as a base62
-    public String id;
+    final public String id;
     /// The ID of the team that has ownership of this project
-    public String team;
+    final public String team;
     /// The title or name of the project
-    public String title;
+    final public String title;
     /// A short sentence summarizing the project, no more than a sentence or two.
-    public String description;
+    final public String description;
     /// A long form description of the project
-    public String body;
+    final public String body;
     /// The status of the project
-    public Modrinth.Status status;
+    final public Modrinth.Status status;
     /// The project type of the project
-    public Type type;
+    final public Type type;
     /// A list of all the categories that the project has.
-    public String[] categories;
+    final public String[] categories;
     /// All the environments that versions of this project support. Not in any particular order, we recommend using the
     /// environment information on a version instead. For an explanation of each environment, see the blog post
     /// [here](https://modrinth.com/news/article/new-environments/#new-system)
-    public Modrinth.Environment[] environment;
+    final public Modrinth.Environment[] environment;
     /// A list of all of the game versions supported by the project
-    public String[] gameVersions;
+    final public String[] gameVersions;
     /// A list of all of the loaders supported by the project. These vary based on project type.
-    public String[] loaders;
+    final public String[] loaders;
     /// A list of the version IDs of the project
-    public String[] versions;
+    final public String[] versions;
     /// The license of the project
-    public License license;
+    final public License license;
     /// The date the project was created
-    public String dateCreated;
+    final public String dateCreated;
     /// The date the latest version of the project was created
-    public String dateUpdated;
+    final public String dateUpdated;
     /// The total number of downloads of the project
-    public int downloadCount;
+    final public int downloadCount;
     /// The total number of users following the project
-    public int followerCount;
+    final public int followerCount;
     /// A list of images that have been uploaded to the project’s gallery
-    public ImageData[] gallery;
+    final public ImageData[] gallery;
     /// The ID of the moderation thread associated with this project
-    public String thread_id;
-    public Monetization monetization;
+    final public String thread_id;
+    final public Monetization monetization;
     /// The slug of a project, used for vanity URLs. Regex: ^[\w!@$()`.+,"\-']{3,64}$
-    public String slug;
+    final public String slug;
     /// The ID of the organization that owns this project
-    public String organization;
+    final public String organization;
     /// The requested status when submitting for review or scheduling the project for release.
-    /// Approved status refers to “Public” visibility.
+    /// Approved status refers to “final public” visibility.
     public Modrinth.Status requested;
     /// The date the project was first published
-    public String datePublished;
+    final public String datePublished;
     /// The date the project’s status was submitted to moderators for review
-    public String dateQueuedForReview;
+    final public String dateQueuedForReview;
     /// The project’s icon
     public ImageData icon;
     /// The RGB color of the project, automatically generated from the project icon
-    public Color color;
+    final public Color color;
     /// An optional link to where to submit bugs or issues with the project
     public URL issues;
     /// An optional link to the source code of the project

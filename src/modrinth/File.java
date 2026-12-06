@@ -26,18 +26,18 @@ public class File {
         NULLABLE
     }
 
-    public String id;
+    final public String id;
     /// The SHA-512 hash of the file.
-    public String hash;
+    final public String hash;
     /// A direct link to the file
     public URL url;
     /// The name of the file
-    public String filename;
+    final public String filename;
     /// Whether this file is the primary one for its version. Only a maximum of one file per version will have this set
     /// to true. If there are not any primary files, it can be inferred that the first file is the primary one.
-    public boolean primary;
+    final public boolean primary;
     /// The size of the file in bytes
-    public int size;
+    final public int size;
     public Type type;
 
     /**
